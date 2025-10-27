@@ -31,10 +31,10 @@ router.get('/', function (req, res, next) {
       description: "This is good mobile",
       image:
         "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcTvEXfp1SdQEEdDAbdg9QZv5b76ARFBvvvpDM120B4Ga7KjmIMVTkT3dVR62WQ_ECwKdNRaLbpB0GWecPqL1IJzriypufOQSh7kOhkhL7Q_&usqp=CAc",
-    },
+    }
   ];
 
-  res.render('index', { products, admin:true});
+  res.render('index', { products, admin:false});
 });
 
 module.exports = router;
