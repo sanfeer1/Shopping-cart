@@ -16,10 +16,10 @@
                 <td>{{this.product.price}}</td>
                 <td>
                     <button class="item-count mr-3"
-                        onClick="changeQuantity('{{this._id}}','{{this.product._id}}',-1)">-</button>
+                        onClick="changeQuantity('{{this._id}}','{{this.product._id}}','{{../user}}',-1)">-</button>
                     <span id="{{this.product._id}}">{{this.quantity}}</span>
                     <button class="item-count ml-3"
-                        onClick="changeQuantity('{{this._id}}','{{this.product._id}}',1)">+</button>
+                        onClick="changeQuantity('{{this._id}}','{{this.product._id}}','{{../user}}',1)">+</button>
                 </td>
                 <td>
                     <a href="/remove-product/:id" class="btn btn-danger">Remove</a>
@@ -30,13 +30,38 @@
     </table>
     <hr>
     <div class="float-right pr-5">
-        <h5 class="float-left mr-5">Total: ${{total}}</h3><br>
+        <h5 class="float-left mr-5">Total: $ <span id="total">{{totalValue}}</span></h3><br>
             <a href="/place-order" class="btn btn-success" style="width: 100%;"><b>Place Order</b></a>
     </div>
 </div>
 </section>
 
-
 <script>
-    function updatePrce()
+    function changeQuantity(cartId, proId, userId, count) {
+    let quantity = parseInt(document.getElementById(proId).innerHTML)
+    count = parseInt(count)
+    console.log(userId)
+
+    $.ajax({
+        url: '/change-product-quantity',
+        data: {
+            user:userId,
+            cart: cartId,
+            product: proId,
+            count: count,
+            quantity: quantity
+        },
+        method: 'post',
+        success: (response) => {
+            if (response.removeProduct) {
+                alert("Product removed from cart")
+                location.reload()
+            } else {
+                console.log(response)
+                document.getElementById(proId).innerHTML = quantity + count
+                document.getElementById('total').innerHTML = response.total
+            }
+        }
+    })
+}
 </script>
