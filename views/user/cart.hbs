@@ -22,7 +22,7 @@
                         onClick="changeQuantity('{{this._id}}','{{this.product._id}}',1)">+</button>
                 </td>
                 <td>
-                    <a href="" class="btn btn-danger">Remove</a>
+                    <a href="/remove-product/:id" class="btn btn-danger">Remove</a>
                 </td>
             </tr>
             {{/each}}
@@ -30,8 +30,13 @@
     </table>
     <hr>
     <div class="float-right pr-5">
-        <h5 class="float-left mr-5">Total: $1000</h3><br>
+        <h5 class="float-left mr-5">Total: ${{total}}</h3><br>
             <a href="/place-order" class="btn btn-success" style="width: 100%;"><b>Place Order</b></a>
     </div>
 </div>
 </section>
+
+
+<script>
+    function updatePrce()
+</script>

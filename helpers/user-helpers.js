@@ -2,6 +2,7 @@ var db = require('../config/connection')
 var collection = require('../config/collections')
 var bcrypt = require('bcrypt')
 const { response, resource } = require('../app')
+const { getProductDetails } = require('./product-helpers')
 var objectId=require('mongodb').ObjectId
 
 
@@ -118,13 +119,68 @@ module.exports = {
     changeProductQuantity:(details)=>{
         count=parseInt(details.count)
         return new Promise((resolve,reject)=>{
-            db.get().collection(collection.CART_COLLECTION)
+            if(details.count==-1 && details.quantity==1){
+                db.get().collection(collection.CART_COLLECTION)
+                .updateOne({_id:objectId(details.cart)},
+                {
+                    $pull:{products:{item:objectId(details.product)}}
+                }
+            ).then((response)=>{
+                resolve({removeProduct:true})
+            })
+            }else{
+                db.get().collection(collection.CART_COLLECTION)
                 .updateOne({_id:objectId(details.cart),'products.item':objectId(details.product)},
                 {
                     $inc:{'products.$.quantity':count}
                 }).then((response)=>{
                     resolve(response)
                 })
+            }
         })
+    },
+    getTotalAmount:(userId)=>{
+        return new Promise(async(resolve,reject)=>{
+            let total=await db.get().collection(collection.CART_COLLECTION).aggregate([
+                {
+                    $match:{user:objectId(userId)}
+                },
+                {
+                    $unwind:'$products'
+                },
+                {
+                    $project:{
+                        item:'$products.item',
+                        quantity:'$products.quantity'
+                    }
+                },
+                {
+                    $lookup:{
+                        from:collection.PRODUCT_COLLECTION,
+                        localField:'item',
+                        foreignField:'_id',
+                        as:'product'
+                    }
+                },
+                {
+                    $project:{
+                        item:1,quantity:1,product:{$arrayElemAt:['$product',0]}
+                    }
+                },
+                {
+                    $group:{
+                        _id:null,
+                        total:{
+                            $sum:{
+                                $multiply:["$quantity","$product.price"]
+                            }
+                        }
+                    }
+                }
+            ]).toArray()
+            console.log(total[0].total)
+            resolve(total[0].total)
+        })
+
     }
 }
