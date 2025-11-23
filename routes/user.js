@@ -77,4 +77,10 @@ router.get('/add-to-cart/:id',verifyLogin,(req,res)=>{
   })
 })
 
+router.post('/change-product-quantity',(req,res)=>{
+  userHelpers.changeProductQuantity(req.body).then(()=>{
+    res.json({status:true })
+  })
+})
+
 module.exports = router;

@@ -11,21 +11,19 @@
         <tbody>
             {{#each products}}
             <tr>
-                {{#each this.product}}
-                <td><img style="width:70px; height:auto" src="/product-images/{{this._id}}.jpg" alt=""></td>
-                <td>{{this.name}}</td>
-                <td>{{this.price}}</td>
-                {{/each}}
+                <td><img style="width:70px; height:auto" src="/product-images/{{this.product._id}}.jpg" alt=""></td>
+                <td>{{this.product.name}}</td>
+                <td>{{this.product.price}}</td>
                 <td>
                     <button class="item-count mr-3"
-                        onClick="changeQuantity('{{this.product._id}}','{{this.product._id}}',-1)">-</button>
+                        onClick="changeQuantity('{{this._id}}','{{this.product._id}}',-1)">-</button>
                     <span id="{{this.product._id}}">{{this.quantity}}</span>
-                    <button class="item-count ml-3" onClick="changeQuantity('{{this._id}}','{{this._id}}',1)">+</button>
+                    <button class="item-count ml-3"
+                        onClick="changeQuantity('{{this._id}}','{{this.product._id}}',1)">+</button>
                 </td>
                 <td>
                     <a href="" class="btn btn-danger">Remove</a>
                 </td>
-
             </tr>
             {{/each}}
         </tbody>
@@ -37,29 +35,3 @@
     </div>
 </div>
 </section>
-
-<script>
-    function changeQuantity(cartId, proId, count) {
-        let quantity = parseInt(document.getElementById(proId).innerHTML)
-        count = parseInt(count)
-
-        $.ajax({
-            url: '/change-product-quantity',
-            data: {
-                cart: cartId,
-                product: proId,
-                count: count,
-                quantity: quantity
-            },
-            method: 'post',
-            success: (response) => {
-                if (response.removeProduct) {
-                    alert("Product removed from cart")
-                    location.reload()
-                } else {
-                    document.getElementById(proId).innerHTML = quantity + count
-                }
-            }
-        })
-    }
-</script>

@@ -1,7 +1,7 @@
 var db = require('../config/connection')
 var collection = require('../config/collections')
 var bcrypt = require('bcrypt')
-const { response } = require('../app')
+const { response, resource } = require('../app')
 var objectId=require('mongodb').ObjectId
 
 
@@ -47,7 +47,7 @@ module.exports = {
                 console.log(prodExist)
                 if(prodExist!=-1){
                     db.get().collection(collection.CART_COLLECTION)
-                    .updateOne({'products.item':objectId(proId)},
+                    .updateOne({user:objectId(userId),'products.item':objectId(proId)},
                     {
                         $inc:{'products.$.quantity':1}
                     }).then(()=>{
@@ -95,6 +95,11 @@ module.exports = {
                         foreignField:'_id',
                         as:'product'
                     }
+                },
+                {
+                    $project:{
+                        item:1,quantity:1,product:{$arrayElemAt:['$product',0]}
+                    }
                 }
             ]).toArray()
             resolve(cartItems)
@@ -108,6 +113,18 @@ module.exports = {
                 count=cart.products.length
             }
             resolve(count)
+        })
+    },
+    changeProductQuantity:(details)=>{
+        count=parseInt(details.count)
+        return new Promise((resolve,reject)=>{
+            db.get().collection(collection.CART_COLLECTION)
+                .updateOne({_id:objectId(details.cart),'products.item':objectId(details.product)},
+                {
+                    $inc:{'products.$.quantity':count}
+                }).then((response)=>{
+                    resolve(response)
+                })
         })
     }
 }
