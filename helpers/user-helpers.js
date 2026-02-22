@@ -182,8 +182,15 @@ module.exports = {
                     }
                 }
             ]).toArray()
-            console.log("total in getTotAmount: "+total[0].total)
-            resolve(total[0].total)
+            // console.log("total in getTotAmount: "+total[0].total)
+            // resolve(total[0].total)
+             if (total.length > 0) {
+                console.log("total:", total[0].total);
+                resolve(total[0].total);
+            } else {
+                console.log("Cart empty. Returning 0.");
+                resolve(0);
+            }
         })
 
     },
@@ -265,7 +272,7 @@ module.exports = {
             var options={
                 amount: total, // amount in the smallest currency unit
                 currency: "INR",
-                receipt: "order"+orderId,
+                receipt: ""+orderId,
             };
             instance.orders.create(options, function(err,order){
                 if(err){
@@ -276,5 +283,34 @@ module.exports = {
                 }
             })
         })
+    },
+    verifyPayment: (details)=>{
+        return new Promise((resolve,reject)=>{
+            const crypto = require('crypto')
+            let hmac = crypto.createHmac('sha256', 'Uzff5LypgbeXqBMgMGQmHbM2')
+
+            hmac.update(details['payment[razorpay_order_id]']+'|'+details['payment[razorpay_payment_id]'])
+            hmac=hmac.digest('hex')
+            if(hmac==details['payment[razorpay_signature]']){
+                resolve()
+            }else{
+                reject()
+            }
+        })
+    },
+    changePaymentStatus:(orderId)=>{
+        return new Promise((resolve,reject)=>{
+            db.get().collection(collection.ORDER_COLLECTION)
+            .updateOne({_id:objectId(orderId)},
+            {
+                $set:{
+                    status:'placed'
+                }
+            })
+            .then(()=>{
+                resolve()
+            })
+        })
     }
 }
+

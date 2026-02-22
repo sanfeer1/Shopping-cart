@@ -66,9 +66,6 @@
             "image": "https://example.com/your_logo",
             "order_id": order.id, // This is a sample Order ID. Pass the `id` obtained in the response of Step 1
             "handler": function (response) {
-                alert(response.razorypay_payment_id)
-                alert(response.razorpay_order_id)
-                alert(response.razorpay_signature)
 
                 verifyPayment(response,order)
             },
@@ -94,13 +91,20 @@
 
 
     function verifyPayment(payment,order){
-        $ajax({
+        $.ajax({
             url:'/verify-payment',
             data:{
-                payement,
+                payment,
                 order
             },
-            method: 'post'
+            method: 'post',
+            success: (response)=>{
+                if(response.status){
+                    location.href='/order-success'
+                }else{
+                    alert("payment failed")
+                }
+            }
         })
     }
     
