@@ -1,27 +1,71 @@
-<section>
-    <div class="container mt-4">
-        <div class="row">
-            <div class="col-md-6">
-                <h2 class="text-center">Add Product</h2>
+<section class="container mt-5 pt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="d-flex align-items-center mb-4">
+                <a href="/admin" class="btn btn-glass text-muted mr-3"><i class="ph ph-arrow-left"></i></a>
+                <h2 class="text-white font-weight-bold m-0"><i class="ph ph-plus-circle mr-2 text-warning"></i> Add Product</h2>
+            </div>
+            
+            <div class="glass-panel p-4 p-md-5">
                 <form action="/admin/add-product" method="POST" enctype="multipart/form-data">
-                    <label for="">Name</label>
-                    <input type="text" name="name" class="form-control">
+                    <div class="form-group mb-4">
+                        <label>Product Name</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend"><span class="input-group-text glass-addon"><i class="ph ph-tag"></i></span></div>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                    </div>
 
-                    <label for="">Category</label>
-                    <input type="text" name="category" class="form-control">
+                    <div class="form-group mb-4">
+                        <label>Category</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend"><span class="input-group-text glass-addon"><i class="ph ph-folders"></i></span></div>
+                            <input type="text" name="category" class="form-control" required>
+                        </div>
+                    </div>
 
-                    <label for="">Price</label>
-                    <input type="number" name="price" class="form-control">
+                    <div class="form-group mb-4">
+                        <label>Price (₹)</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend"><span class="input-group-text glass-addon"><i class="ph ph-currency-inr"></i></span></div>
+                            <input type="number" name="price" class="form-control" required>
+                        </div>
+                    </div>
 
-                    <label for="">Description</label>
-                    <input type="text" name="description" class="form-control">
+                    <div class="form-group mb-4">
+                        <label>Description</label>
+                        <textarea name="description" class="form-control" rows="3" required></textarea>
+                    </div>
 
-                    <label for="">Image</label>
-                    <input type="file" name="image" />
+                    <div class="form-group mb-5">
+                        <label>Product Image</label>
+                        <div class="custom-file border-0" style="background: rgba(0,0,0,0.2); border-radius: 8px;">
+                            <input type="file" class="custom-file-input" name="image" id="customFile" required>
+                            <label class="custom-file-label text-muted" for="customFile" style="background: transparent; border: 1px solid var(--glass-border); color: var(--text-muted) !important;">Choose image...</label>
+                        </div>
+                    </div>
 
-                    <button type="submit" class="btn btn-success mt-4">Submit</button>
+                    <button type="submit" class="btn btn-premium w-100 py-3"><i class="ph ph-check-circle mr-2"></i> Save Product</button>
                 </form>
             </div>
         </div>
     </div>
 </section>
+
+<style>
+.glass-addon {
+    background: rgba(0,0,0,0.2); 
+    border: 1px solid var(--glass-border); 
+    border-right: none; 
+    color: var(--text-muted);
+}
+.form-control { border-left: none; }
+textarea.form-control { border-left: 1px solid var(--glass-border); }
+</style>
+
+<script>
+    $('#customFile').on('change',function(){
+        var fileName = $(this).val().split('\\').pop();
+        $(this).next('.custom-file-label').html(fileName);
+    })
+</script>

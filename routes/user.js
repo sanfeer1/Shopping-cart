@@ -5,7 +5,7 @@ const userHelpers = require('../helpers/user-helpers');
 const { log } = require('handlebars');
 const { response } = require('../app');
 const verifyLogin=(req,res,next)=>{
-  if(req.session.loggedIn){
+  if(req.session.userLoggedIn){
     next()
   } else {
     res.redirect('/login')
@@ -25,12 +25,12 @@ router.get('/',async function (req, res, next) {
 }); 
 
 router.get('/login',(req,res)=>{
-  if(req.session.loggedIn){
+  if(req.session.user){
     res.redirect('/')
   } else {
 
-    res.render('user/login',{"loginErr":req.session.loginErr})
-    req.session.loginErr=false
+    res.render('user/login',{"loginErr":req.session.userLoginErr})
+    req.session.userLoginErr=false
   }
 })
 
@@ -40,8 +40,7 @@ router.get('/signup',(req,res)=>{
 
 router.post('/signup',(req,res)=>{
   userHelpers.doSignup(req.body).then((response)=>{
-    console.log(response)
-    req.session.loggedIn=true
+    req.session.user.loggedIn=true
     req.session.user=response
     res.redirect('/')
   })
@@ -50,18 +49,18 @@ router.post('/signup',(req,res)=>{
 router.post('/login',(req,res)=>{
   userHelpers.doLogin(req.body).then((response)=>{
     if(response.status){
-      req.session.loggedIn=true
+      req.session.userLoggedIn=true
       req.session.user=response.user
       res.redirect('/')
     }else{
-      req.session.loginErr="Invalid username or password."
+      req.session.userLoginErr="Invalid username or password."
       res.redirect('/login')
     }
   })
 })
 
 router.get('/logout',(req,res)=>{
-  req.session.destroy()
+  req.session.user = null
   res.redirect('/')
 })
 
@@ -72,12 +71,10 @@ router.get('/cart',verifyLogin,async(req,res)=>{
     totalValue=await userHelpers.getTotalAmount(req.session.user._id)
   }
   let user=req.session.user._id
-  console.log(products)
   res.render('user/cart', {products,user, totalValue})
 })
 
 router.get('/add-to-cart/:id',verifyLogin,(req,res)=>{
-  console.log("api call")
   userHelpers.addToCart(req.params.id,req.session.user._id).then(()=>{
     res.json({status:true})
   })
@@ -107,7 +104,6 @@ router.post('/place-order',async(req,res)=>{
       })
     }
   })
-  console.log(req.body)
 })
 
 router.get('/order-success',(req,res)=>{
@@ -125,14 +121,11 @@ router.get('/view-order-products/:id',async(req,res)=>{
 })
 
 router.post('/verify-payment',(req,res)=>{
-  console.log("vf payment:",req.body);
   userHelpers.verifyPayment(req.body).then(()=>{
     userHelpers.changePaymentStatus(req.body['order[receipt]']).then(()=>{
-      console.log('Payment successful');
       res.json({status:true})
     })
   }).catch((err)=>{
-    console.log(err);
     res.json({status: false,errMsg:''})
   })
 })

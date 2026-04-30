@@ -20,8 +20,6 @@ router.post('/add-product', (req, res) => {
     image.mv('./public/product-images/'+id+'.jpg',(err,done)=>{
       if(!err){
         res.render("admin/add-product")
-      }else{
-        console.log(err)
       }
     })
   })
@@ -29,7 +27,6 @@ router.post('/add-product', (req, res) => {
 
 router.get('/delete-product/:id',(req,res)=>{
   let proId=req.params.id
-  console.log(proId)
   productHelpers.deleteProduct(proId).then((response)=>{
     res.redirect('/admin/')
   })

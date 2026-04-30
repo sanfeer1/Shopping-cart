@@ -49,7 +49,6 @@ module.exports = {
             let userCart=await db.get().collection(collection.CART_COLLECTION).findOne({user:objectId(userId)})
             if(userCart){
                 let prodExist=userCart.products.findIndex(product=> product.item==proId)
-                console.log(prodExist)
                 if(prodExist!=-1){
                     db.get().collection(collection.CART_COLLECTION)
                     .updateOne({user:objectId(userId),'products.item':objectId(proId)},
@@ -182,13 +181,9 @@ module.exports = {
                     }
                 }
             ]).toArray()
-            // console.log("total in getTotAmount: "+total[0].total)
-            // resolve(total[0].total)
              if (total.length > 0) {
-                console.log("total:", total[0].total);
                 resolve(total[0].total);
             } else {
-                console.log("Cart empty. Returning 0.");
                 resolve(0);
             }
         })
@@ -196,7 +191,6 @@ module.exports = {
     },
     placeOrder:(order,products,total)=>{
         return new Promise((resolve, reject)=>{
-            console.log(order,products,total)
             let status=order['payment-method']==='COD'?'placed':'pending'
             let orderObj={
                 delivery:{
@@ -221,16 +215,13 @@ module.exports = {
     getCartProductList:(userId)=>{
         return new Promise(async(resolve,reject)=>{
             let cart=await db.get().collection(collection.CART_COLLECTION).findOne({user:objectId(userId)})
-            console.log("cart: "+cart)
             resolve(cart.products)
         })
     },
     getUserOrders:(userId)=>{
         return new Promise(async(resolve,reject)=>{
-            console.log("userId:"+userId)
             let orders=await db.get().collection(collection.ORDER_COLLECTION)
                 .find({userId:objectId(userId)}).toArray()
-            console.log(orders)
             resolve(orders)
         })
     },
@@ -263,22 +254,20 @@ module.exports = {
                     }
                 }
             ]).toArray()
-            console.log(orderItems)
             resolve(orderItems)
         })
     },
     generateRazorypay:(orderId,total)=>{
         return new Promise((resolve,reject)=>{
             var options={
-                amount: total, // amount in the smallest currency unit
+                amount: total * 100, // amount in the smallest currency unit
                 currency: "INR",
                 receipt: ""+orderId,
             };
             instance.orders.create(options, function(err,order){
                 if(err){
-                    console.log("err in generateRazorpay: "+err)
+                    reject(err)
                 }else{
-                    console.log("new order: ",order)
                     resolve(order)
                 }
             })

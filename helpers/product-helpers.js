@@ -5,7 +5,6 @@ var objectId=require('mongodb').ObjectId
 
 module.exports={
     addProduct:(product,callback)=>{
-        console.log(product)
         db.get().collection('product').insertOne(product).then((data)=>{
             callback(data.ops[0]._id)
         })

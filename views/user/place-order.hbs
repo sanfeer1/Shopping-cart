@@ -1,42 +1,86 @@
-<section>
-    <div class="container mt-5">
-        <form action="/place-order" id="checkout-form" method="post">
+<section class="container mt-5 pt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4 text-white font-weight-bold d-flex align-items-center">
+                <i class="ph ph-truck text-accent mr-3"></i> Checkout Details
+            </h2>
+        </div>
+    </div>
+    
+    <form action="/place-order" id="checkout-form" method="post">
         <div class="row">
-            <div class="col-md-6">
-                <h2>Enter Delivery Details</h2><br>
-                <div>
-                    <label for="">Address</label>
-                    <input class="form-control" type="text" id="address" name="address">
-                    <label for="">Pincode</label>
-                    <input class="form-control" type="text" id="pincode" name="pincode">
-                    <label for="">Mobile</label>
-                    <input class="form-control" type="text" id="mobile" name="mobile">
+            <div class="col-lg-7 mb-4">
+                <div class="glass-panel p-4 p-md-5">
+                    <h4 class="mb-4 text-white"><i class="ph ph-map-pin mr-2 text-accent"></i> Delivery Address</h4>
+                    
+                    <div class="form-group mb-4">
+                        <label>Address</label>
+                        <input class="form-control" type="text" id="address" name="address" placeholder="123 Main St, Apt 4B" required>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 form-group mb-4">
+                            <label>Pincode</label>
+                            <input class="form-control" type="text" id="pincode" name="pincode" placeholder="Postal Code" required>
+                        </div>
+                        <div class="col-md-6 form-group mb-4">
+                            <label>Mobile Number</label>
+                            <input class="form-control" type="text" id="mobile" name="mobile" placeholder="+1 (555) 000-0000" required>
+                        </div>
+                    </div>
+                    
                     <input type="text" name="userId" id="" value="{{user._id}}" hidden>
                 </div>
             </div>
 
-            <div class="col-md-4">
-                <div class="container mt-5 ml-5 checkout">
-                    <h5>Total Amount: ${{total}}</h5>
-                    <hr>
-                    <div class="payment">
-                        <p>Payment Method</p>
-                        <label for="" class="radio-inline">
-                            <input type="radio" name="payment-method" value="COD" checked>COD
-                        </label>
-                        <label for="" class="radio-inline mt-2">
-                            <input type="radio" name="payment-method" value="ONLINE">Online Payment
-                        </label>
-                        <button class="btn btn-primary float-right" type="submit">Checkout</button>
+            <div class="col-lg-5 mb-4">
+                <div class="glass-panel p-4 p-md-5 sticky-top" style="top: 100px;">
+                    <h4 class="mb-4 text-white"><i class="ph ph-receipt mr-2 text-accent"></i> Order Summary</h4>
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom" style="border-color: var(--glass-border) !important;">
+                        <span class="text-muted">Total Amount</span>
+                        <h3 class="text-success font-weight-bold mb-0">₹{{total}}</h3>
                     </div>
+                    
+                    <h5 class="mb-3 text-white">Payment Method</h5>
+                    
+                    <div class="payment-options mb-4">
+                        <label class="payment-card mb-3 d-block glass-panel p-3" style="cursor: pointer; border-radius: 8px; transition: var(--transition);">
+                            <div class="d-flex align-items-center">
+                                <input type="radio" name="payment-method" value="COD" checked class="mr-3" style="width: 20px; height: 20px; accent-color: var(--accent);">
+                                <div>
+                                    <h6 class="mb-0 text-white"><i class="ph ph-money text-success mr-2"></i> Cash on Delivery</h6>
+                                    <small class="text-muted">Pay when you receive the package</small>
+                                </div>
+                            </div>
+                        </label>
+                        
+                        <label class="payment-card d-block glass-panel p-3" style="cursor: pointer; border-radius: 8px; transition: var(--transition);">
+                            <div class="d-flex align-items-center">
+                                <input type="radio" name="payment-method" value="ONLINE" class="mr-3" style="width: 20px; height: 20px; accent-color: var(--accent);">
+                                <div>
+                                    <h6 class="mb-0 text-white"><i class="ph ph-credit-card text-primary mr-2"></i> Online Payment</h6>
+                                    <small class="text-muted">Pay securely via Razorpay</small>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <button class="btn btn-premium w-100 py-3" type="submit">
+                        <i class="ph ph-check-circle mr-2"></i> Place Order Now
+                    </button>
                 </div>
             </div>
-
         </div>
-
-        </form>
-    </div>
+    </form>
 </section>
+
+<style>
+.payment-card:hover {
+    background: var(--bg-card-hover) !important;
+    transform: translateX(5px);
+}
+</style>
 
 <script>
     $("#checkout-form").submit((e)=>{
@@ -46,7 +90,6 @@
             method:'post',
             data:$('#checkout-form').serialize(),
             success:(response)=>{
-                alert(response)
                 if(response.codSuccess){
                     location.href='/order-success'
                 }else{

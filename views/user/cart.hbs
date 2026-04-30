@@ -1,47 +1,69 @@
-<div class="container">
-    <table class="table mt-5">
-        <thead>
-            <tr>
-                <th class="scope">Item</th>
-                <th class="scope">Title</th>
-                <th class="scope">Price</th>
-                <th class="scope">Quantity</th>
-            </tr>
-        </thead>
-        <tbody>
-            {{#each products}}
-            <tr>
-                <td><img style="width:70px; height:auto" src="/product-images/{{this.product._id}}.jpg" alt=""></td>
-                <td>{{this.product.name}}</td>
-                <td>{{this.product.price}}</td>
-                <td>
-                    <button class="item-count mr-3"
-                        onClick="changeQuantity('{{this._id}}','{{this.product._id}}','{{../user}}',-1)">-</button>
-                    <span id="{{this.product._id}}">{{this.quantity}}</span>
-                    <button class="item-count ml-3"
-                        onClick="changeQuantity('{{this._id}}','{{this.product._id}}','{{../user}}',1)">+</button>
-                </td>
-                <td>
-                    <a href="/remove-product/:id" class="btn btn-danger">Remove</a>
-                </td>
-            </tr>
-            {{/each}}
-        </tbody>
-    </table>
-    <hr>
-    <div class="float-right pr-5">
-        <h5 class="float-left mr-5">Total: $ <span id="total">{{totalValue}}</span></h3><br>
-            <a href="/place-order" class="btn btn-success" style="width: 100%;"><b>Place Order</b></a>
+<section class="container mt-5 pt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4 text-white font-weight-bold d-flex align-items-center">
+                <i class="ph ph-shopping-cart text-accent mr-3"></i> Your Cart
+            </h2>
+            <div class="glass-panel p-4 mb-4">
+                <div class="table-responsive">
+                    <table class="table table-glass">
+                        <thead>
+                            <tr>
+                                <th scope="col">Item</th>
+                                <th scope="col">Title</th>
+                                <th scope="col">Price</th>
+                                <th scope="col">Quantity</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#each products}}
+                            <tr>
+                                <td>
+                                    <div style="width: 80px; height: 80px; border-radius: 12px; overflow: hidden; border: 1px solid var(--glass-border);">
+                                        <img style="width: 100%; height: 100%; object-fit: cover;" src="/product-images/{{this.product._id}}.jpg" alt="{{this.product.name}}">
+                                    </div>
+                                </td>
+                                <td class="font-weight-bold">{{this.product.name}}</td>
+                                <td class="text-success font-weight-bold">₹{{this.product.price}}</td>
+                                <td>
+                                    <div class="d-flex align-items-center" style="gap: 10px;">
+                                        <button class="btn btn-sm btn-glass text-white"
+                                            onClick="changeQuantity('{{this._id}}','{{this.product._id}}','{{../user}}',-1)"><i class="ph ph-minus"></i></button>
+                                        <span id="{{this.product._id}}" class="font-weight-bold" style="font-size: 1.1rem; min-width: 20px; text-align: center;">{{this.quantity}}</span>
+                                        <button class="btn btn-sm btn-glass text-white"
+                                            onClick="changeQuantity('{{this._id}}','{{this.product._id}}','{{../user}}',1)"><i class="ph ph-plus"></i></button>
+                                    </div>
+                                </td>
+                                <td>
+                                    <a href="/remove-product/:id" class="btn btn-outline-danger btn-sm" style="border-radius: 8px; border: 1px solid var(--danger);"><i class="ph ph-trash mr-1"></i>Remove</a>
+                                </td>
+                            </tr>
+                            {{/each}}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-end">
+                <div class="glass-panel p-4" style="min-width: 300px;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="text-muted" style="font-size: 1.1rem;">Subtotal</span>
+                        <h4 class="text-success font-weight-bold mb-0">₹<span id="total">{{totalValue}}</span></h4>
+                    </div>
+                    <a href="/place-order" class="btn btn-premium w-100 py-3" style="font-size: 1.1rem;">
+                        <i class="ph ph-credit-card mr-2"></i> Proceed to Checkout
+                    </a>
+                </div>
+            </div>
+        </div>
     </div>
-</div>
 </section>
 
 <script>
     function changeQuantity(cartId, proId, userId, count) {
     let quantity = parseInt(document.getElementById(proId).innerHTML)
     count = parseInt(count)
-    console.log(userId)
-
     $.ajax({
         url: '/change-product-quantity',
         data: {
@@ -57,7 +79,6 @@
                 alert("Product removed from cart")
                 location.reload()
             } else {
-                console.log(response)
                 document.getElementById(proId).innerHTML = quantity + count
                 document.getElementById('total').innerHTML = response.total
             }

@@ -1,37 +1,63 @@
-<section>
-    <div class="container">
-        <div class="row mt-4">
-            <a href="/admin/add-product" class="btn btn-successful ml-auto">Add Product</a>
+<section class="container mt-5 pt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4 text-white font-weight-bold d-flex align-items-center">
+                <i class="ph ph-package text-accent mr-3"></i> Your Orders
+            </h2>
+            
+            <div class="glass-panel p-4">
+                {{#if orders.length}}
+                <div class="table-responsive">
+                    <table class="table table-glass">
+                        <thead>
+                            <tr>
+                                <th scope="col">Date</th>
+                                <th scope="col">Address</th>
+                                <th scope="col">Contact</th>
+                                <th scope="col">Amount</th>
+                                <th scope="col">Payment</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#each orders}}
+                            <tr>
+                                <td class="text-white">{{formatDate this.date}}</td>
+                                <td class="text-muted">{{this.delivery.address}}<br><small>{{this.delivery.pincode}}</small></td>
+                                <td class="text-muted">{{this.delivery.mobile}}</td>
+                                <td class="text-success font-weight-bold">₹{{this.totalAmount}}</td>
+                                <td><span class="badge badge-secondary" style="background: rgba(255,255,255,0.1); border: 1px solid var(--glass-border);">{{this.PaymentMethod}}</span></td>
+                                <td>
+                                    {{#if (eq this.status 'placed')}}
+                                    <span class="badge" style="background: rgba(0,255,136,0.1); color: var(--success); border: 1px solid rgba(0,255,136,0.3); padding: 0.5em 0.8em; border-radius: 12px;">
+                                        {{this.status}}
+                                    </span>
+                                    {{else}}
+                                    <span class="badge" style="background: rgba(255,193,7,0.1); color: #ffc107; border: 1px solid rgba(255,193,7,0.3); padding: 0.5em 0.8em; border-radius: 12px;">
+                                        {{this.status}}
+                                    </span>
+                                    {{/if}}
+                                </td>
+                                <td>
+                                    <a href="/view-order-products/{{this._id}}" class="btn btn-sm btn-glass text-white">
+                                        <i class="ph ph-eye mr-1"></i> View
+                                    </a>
+                                </td>
+                            </tr>
+                            {{/each}}
+                        </tbody>
+                    </table>
+                </div>
+                {{else}}
+                <div class="text-center py-5">
+                    <i class="ph ph-package text-muted mb-3" style="font-size: 4rem; opacity: 0.5;"></i>
+                    <h4 class="text-white">No orders found</h4>
+                    <p class="text-muted">Looks like you haven't placed any orders yet.</p>
+                    <a href="/" class="btn btn-premium mt-3">Start Shopping</a>
+                </div>
+                {{/if}}
+            </div>
         </div>
-        <table class="table mt-5">
-            <thead>
-                <tr>
-                    <th scope="col">Date</th>
-                    <th>Address</th>
-                    <th>Pincode</th>
-                    <th>Mobile</th>
-                    <th scope="col">Amount</th>
-                    <th scope="col">Payment</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                {{#each orders}}
-                    <tr>
-                        <td>{{this.date}}</td>
-                        <td>{{this.delivery.address}}</td>
-                        <td>{{this.delivery.pincode}}</td>
-                        <td>{{this.delivery.mobile}}</td>
-                        <td>{{this.totalAmount}}</td>
-                        <td>{{this.PaymentMethod}}</td>
-                        <td>{{this.status}}</td>
-                        <td>
-                            <a href="/view-order-products/{{this._id}}" class="btn btn-primary">View Products</a>
-                        </td>
-                    </tr>
-
-                {{/each}}
-            </tbody>
-        </table>
     </div>
 </section>
