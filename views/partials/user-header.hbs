@@ -1,54 +1,462 @@
-<nav class="navbar navbar-expand-lg navbar-dark glass-nav">
-  <div class="container">
-    <a class="navbar-brand" href="/">
-      <i class="ph-fill ph-shopping-bag-open"></i>
-      Cartify
-    </a>
-    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
-      aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
+<nav class="navbar navbar-expand-lg navbar-dark glass-nav px-4">
 
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <ul class="navbar-nav mr-auto ml-4">
-        <li class="nav-item">
-          <a class="nav-link" href="/">
-            <i class="ph ph-storefront"></i> Products
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="/cart">
-            <i class="ph ph-shopping-cart"></i> Cart
-            <span class="badge badge-premium ml-1" id="cart-count">{{cartCount}}</span>
-          </a>
-        </li>
+  <!-- Logo — extreme left -->
+  <a class="navbar-brand mr-4" href="/">
+    <i class="ph-fill ph-shopping-bag-open"></i>
+    Cartify
+  </a>
+
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
+    aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+
+  <!-- Search bar — between logo and nav links -->
+  <div class="navbar-search-wrapper">
+    <div class="navbar-search is-open" id="navbarSearch">
+      <button class="search-icon-btn" id="searchToggle" aria-label="Search">
+        <i class="ph ph-magnifying-glass"></i>
+      </button>
+      <input
+        type="text"
+        class="search-input"
+        id="navSearchInput"
+        placeholder="Search products…"
+        autocomplete="off"
+        aria-label="Search products"
+      />
+      <button class="search-clear-btn" id="searchClear" aria-label="Clear search">
+        <i class="ph ph-x"></i>
+      </button>
+    </div>
+    <!-- Suggestions dropdown — sits below the search pill -->
+    <div class="search-suggestions" id="searchSuggestions" role="listbox" aria-label="Search suggestions"></div>
+  </div>
+
+  <div class="collapse navbar-collapse" id="navbarSupportedContent">
+
+    <!-- Nav links + Profile — all pushed to the right -->
+    <ul class="navbar-nav ml-auto align-items-center">
+      <li class="nav-item">
+        <a class="nav-link" href="/">
+          <i class="ph ph-storefront"></i> Products
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="/cart">
+          <i class="ph ph-shopping-cart"></i> Cart
+          <span class="badge badge-premium ml-1" id="cart-count">{{cartCount}}</span>
+        </a>
+      </li>
+      {{#if user}}
+      <li class="nav-item">
+        <a class="nav-link" href="/orders">
+          <i class="ph ph-package"></i> Orders
+        </a>
+      </li>
+      {{/if}}
+    </ul>
+
+    <!-- Profile — immediately after nav links -->
+    <div class="dropdown ml-3">
+      <button class="btn btn-glass dropdown-toggle d-flex align-items-center" type="button" id="dropdownMenuButton"
+        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="gap: 0.5rem;">
+        <i class="ph ph-user-circle" style="font-size: 1.2rem;"></i>
         {{#if user}}
-        <li class="nav-item">
-          <a class="nav-link" href="/orders">
-            <i class="ph ph-package"></i> Orders
-          </a>
-        </li>
+          {{user.name}}
+        {{else}}
+          Account
         {{/if}}
-      </ul>
-      <div class="dropdown">
-        <button class="btn btn-glass dropdown-toggle d-flex align-items-center" type="button" id="dropdownMenuButton" data-toggle="dropdown"
-          aria-haspopup="true" aria-expanded="false" style="gap: 0.5rem;">
-          <i class="ph ph-user-circle" style="font-size: 1.2rem;"></i>
-          {{#if user}}
-            {{user.name}}
-          {{else}}
-            Account
-          {{/if}}
-        </button>
-        <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuButton">
-          {{#if user}}
-            <a class="dropdown-item" href="/logout"><i class="ph ph-sign-out mr-2"></i>Logout</a>
-          {{else}}
-            <a class="dropdown-item" href="/login"><i class="ph ph-sign-in mr-2"></i>Login</a>
-            <a class="dropdown-item" href="/signup"><i class="ph ph-user-plus mr-2"></i>Sign Up</a>
-          {{/if}}
-        </div>
+      </button>
+      <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuButton">
+        {{#if user}}
+          <a class="dropdown-item" href="/profile"><i class="ph ph-user-circle mr-2"></i>My Profile</a>
+          <div class="dropdown-divider" style="border-color: rgba(255,255,255,0.08);"></div>
+          <a class="dropdown-item" href="/logout"><i class="ph ph-sign-out mr-2"></i>Logout</a>
+        {{else}}
+          <a class="dropdown-item" href="/login"><i class="ph ph-sign-in mr-2"></i>Login</a>
+          <a class="dropdown-item" href="/signup"><i class="ph ph-user-plus mr-2"></i>Sign Up</a>
+        {{/if}}
       </div>
     </div>
+
   </div>
 </nav>
+
+<style>
+/* ---- Navbar search wrapper ---- */
+.navbar-search-wrapper {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  padding: 0 1.5rem;
+  position: relative; /* anchor for the suggestions dropdown */
+}
+
+.navbar-search {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50px;
+  overflow: hidden;
+  width: 100%;
+  height: 38px;
+  transition: border-color 0.25s, box-shadow 0.25s;
+  position: relative;
+  z-index: 201;
+}
+
+.navbar-search:focus-within {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: var(--primary-glow);
+  box-shadow: 0 0 0 3px rgba(138, 43, 226, 0.2);
+}
+
+/* Icon button */
+.search-icon-btn {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.2s;
+  padding: 0;
+}
+.search-icon-btn:hover,
+.navbar-search:focus-within .search-icon-btn {
+  color: var(--accent);
+}
+
+/* Text input */
+.search-input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text-main);
+  font-size: 0.88rem;
+  font-family: 'Outfit', sans-serif;
+  padding: 0 4px;
+  min-width: 0;
+}
+.search-input::placeholder { color: var(--text-muted); }
+
+/* Clear button */
+.search-clear-btn {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 50%;
+  margin-right: 4px;
+  transition: all 0.2s;
+  padding: 0;
+}
+.search-clear-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-main);
+}
+.search-clear-btn.visible { display: flex; }
+
+/* ---- Suggestions dropdown ---- */
+.search-suggestions {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 1.5rem;
+  right: 1.5rem;
+  background: rgba(15, 16, 22, 0.97);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(138,43,226,0.15);
+  z-index: 200;
+  overflow: hidden;
+  display: none;
+  animation: suggFadeIn 0.18s ease;
+}
+.search-suggestions.visible { display: block; }
+
+@keyframes suggFadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Section header inside dropdown */
+.sugg-section-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 10px 16px 6px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+/* Each suggestion row */
+.sugg-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background 0.15s;
+  text-decoration: none;
+  color: var(--text-main);
+}
+.sugg-item:hover,
+.sugg-item.focused {
+  background: rgba(138, 43, 226, 0.15);
+  color: var(--text-main);
+  text-decoration: none;
+}
+
+/* Product thumbnail */
+.sugg-thumb {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+/* Text block */
+.sugg-info { flex: 1; min-width: 0; }
+.sugg-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sugg-name mark {
+  background: none;
+  color: var(--accent);
+  font-weight: 700;
+  padding: 0;
+}
+.sugg-meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.sugg-price {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--success);
+  flex-shrink: 0;
+}
+
+/* "View all" footer row */
+.sugg-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.sugg-footer:hover { background: rgba(0,240,255,0.07); }
+
+/* No results */
+.sugg-empty {
+  padding: 20px 16px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.sugg-empty i { display: block; font-size: 1.8rem; margin-bottom: 6px; opacity: 0.4; }
+
+/* No-results message in grid */
+.search-no-results {
+  display: none;
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+}
+.search-no-results i {
+  font-size: 2.5rem;
+  display: block;
+  margin-bottom: 0.75rem;
+  opacity: 0.4;
+}
+</style>
+
+<script>
+(function () {
+  var searchInput   = document.getElementById('navSearchInput');
+  var searchClear   = document.getElementById('searchClear');
+  var suggBox       = document.getElementById('searchSuggestions');
+
+  var debounceTimer = null;
+  var focusedIndex  = -1;
+  var currentItems  = [];
+
+  /* ---- Debounced input handler ---- */
+  searchInput.addEventListener('input', function () {
+    var query = this.value.trim();
+    searchClear.classList.toggle('visible', query.length > 0);
+    filterProducts(query.toLowerCase());
+
+    clearTimeout(debounceTimer);
+    if (query.length < 2) { hideSuggestions(); return; }
+
+    debounceTimer = setTimeout(function () { fetchSuggestions(query); }, 220);
+  });
+
+  /* ---- Keyboard navigation ---- */
+  searchInput.addEventListener('keydown', function (e) {
+    if (!suggBox.classList.contains('visible')) {
+      if (e.key === 'Escape') clearAll();
+      return;
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setFocus(focusedIndex + 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setFocus(focusedIndex - 1);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (focusedIndex >= 0 && currentItems[focusedIndex]) {
+        window.location.href = currentItems[focusedIndex];
+      } else {
+        hideSuggestions();
+      }
+    } else if (e.key === 'Escape') {
+      hideSuggestions();
+    }
+  });
+
+  function setFocus(idx) {
+    var rows = suggBox.querySelectorAll('.sugg-item');
+    if (!rows.length) return;
+    focusedIndex = (idx + rows.length) % rows.length;
+    rows.forEach(function (r, i) { r.classList.toggle('focused', i === focusedIndex); });
+    currentItems = Array.from(rows).map(function (r) { return r.getAttribute('href'); });
+  }
+
+  /* ---- Clear button ---- */
+  searchClear.addEventListener('click', function () { clearAll(); });
+
+  function clearAll() {
+    searchInput.value = '';
+    searchClear.classList.remove('visible');
+    filterProducts('');
+    hideSuggestions();
+    searchInput.focus();
+  }
+
+  /* ---- Close on outside click ---- */
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.navbar-search-wrapper')) hideSuggestions();
+  });
+
+  /* ---- Fetch from API ---- */
+  function fetchSuggestions(query) {
+    fetch('/search/suggestions?q=' + encodeURIComponent(query))
+      .then(function (r) { return r.json(); })
+      .then(function (data) { renderSuggestions(data.suggestions || [], query); })
+      .catch(function () { hideSuggestions(); });
+  }
+
+  /* ---- Render suggestions ---- */
+  function renderSuggestions(items, query) {
+    focusedIndex = -1;
+    currentItems = [];
+
+    if (!items.length) {
+      suggBox.innerHTML =
+        '<div class="sugg-empty"><i class="ph ph-magnifying-glass"></i>No products found for "<strong>' +
+        escHtml(query) + '</strong>"</div>';
+      suggBox.classList.add('visible');
+      return;
+    }
+
+    var re = new RegExp('(' + escRegex(query) + ')', 'gi');
+
+    var html = '<div class="sugg-section-title"><i class="ph ph-sparkle"></i> Suggestions</div>';
+    items.forEach(function (item) {
+      var highlighted = escHtml(item.name).replace(re, '<mark>$1</mark>');
+      html +=
+        '<a class="sugg-item" href="/?search=' + encodeURIComponent(item.name) + '" role="option">' +
+          '<img class="sugg-thumb" src="' + item.image + '" alt="" onerror="this.src=\'data:image/svg+xml,<svg xmlns=\\\'http://www.w3.org/2000/svg\\\' width=\\\'42\\\' height=\\\'42\\\'><rect width=\\\'42\\\' height=\\\'42\\\' fill=\\\'%23ffffff10\\\'/></svg>\'">' +
+          '<div class="sugg-info">' +
+            '<div class="sugg-name">' + highlighted + '</div>' +
+            '<div class="sugg-meta">' + (item.category ? escHtml(item.category) : '') + '</div>' +
+          '</div>' +
+          '<span class="sugg-price">₹' + escHtml(String(item.price)) + '</span>' +
+        '</a>';
+    });
+
+    html +=
+      '<div class="sugg-footer" id="suggViewAll">' +
+        '<i class="ph ph-magnifying-glass"></i> View all results for "<strong>' + escHtml(query) + '</strong>"' +
+      '</div>';
+
+    suggBox.innerHTML = html;
+    suggBox.classList.add('visible');
+
+    /* "View all" scrolls the grid to show filtered results */
+    document.getElementById('suggViewAll').addEventListener('click', function () {
+      hideSuggestions();
+      searchInput.focus();
+    });
+  }
+
+  function hideSuggestions() {
+    suggBox.classList.remove('visible');
+    suggBox.innerHTML = '';
+    focusedIndex = -1;
+    currentItems = [];
+  }
+
+  /* ---- Live grid filter (works on view-products page) ---- */
+  function filterProducts(query) {
+    var grid = document.getElementById('products-grid');
+    if (!grid) return;
+    var cards = grid.querySelectorAll('.col-md-3');
+    var visible = 0;
+    cards.forEach(function (card) {
+      var name = (card.querySelector('.card-title') || {}).textContent || '';
+      var desc = (card.querySelector('.card-text')  || {}).textContent || '';
+      var cat  = (card.querySelector('.cat-badge')  || {}).textContent || '';
+      var match = !query || (name + ' ' + desc + ' ' + cat).toLowerCase().includes(query);
+      card.style.display = match ? '' : 'none';
+      if (match) visible++;
+    });
+    var noRes = document.getElementById('searchNoResults');
+    if (noRes) noRes.style.display = (query && visible === 0) ? 'block' : 'none';
+  }
+
+  /* ---- Helpers ---- */
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function escRegex(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+})();
+</script>

@@ -1,46 +1,195 @@
 <div class="container mt-5">
     <div class="row justify-content-center">
-        <div class="col-md-6 col-lg-5">
+        <div class="col-md-8 col-lg-7">
             <div class="glass-panel p-5 mt-4">
                 <div class="text-center mb-4">
-                    <i class="ph ph-user-plus text-accent mb-3" style="font-size: 3rem; color: var(--accent);"></i>
+                    <i class="ph ph-user-plus mb-3" style="font-size: 3rem; color: var(--accent);"></i>
                     <h2 class="font-weight-bold text-white">Create Account</h2>
                     <p class="text-muted">Join our premium shopping experience</p>
                 </div>
+
                 <form action="/signup" method="post">
-                    <div class="form-group mb-4">
-                        <label>Full Name</label>
-                        <div class="input-group">
-                            <div class="input-group-prepend">
-                                <span class="input-group-text" style="background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-right: none; color: var(--text-muted);"><i class="ph ph-user"></i></span>
+
+                    <!-- Row 1: Full Name + Phone -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-4">
+                                <label>Full Name <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text signup-icon"><i class="ph ph-user"></i></span>
+                                    </div>
+                                    <input type="text" class="form-control" name="name" placeholder="Your full name" required style="border-left: none;">
+                                </div>
                             </div>
-                            <input type="text" class="form-control" name="name" placeholder="Enter your name" style="border-left: none;">
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-4">
+                                <label>Phone Number <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text signup-icon"><i class="ph ph-phone"></i></span>
+                                    </div>
+                                    <input type="tel" class="form-control" name="phone" placeholder="10-digit mobile number" pattern="[0-9]{10}" maxlength="10" required style="border-left: none;">
+                                </div>
+                            </div>
                         </div>
                     </div>
+
+                    <!-- Row 2: Email -->
                     <div class="form-group mb-4">
-                        <label>Email address</label>
+                        <label>Email Address <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <div class="input-group-prepend">
-                                <span class="input-group-text" style="background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-right: none; color: var(--text-muted);"><i class="ph ph-envelope"></i></span>
+                                <span class="input-group-text signup-icon"><i class="ph ph-envelope"></i></span>
                             </div>
-                            <input type="email" class="form-control" name="Email" placeholder="Enter email" style="border-left: none;">
+                            <input type="email" class="form-control" name="Email" placeholder="you@example.com" required style="border-left: none;">
                         </div>
                     </div>
+
+                    <!-- Row 3: Password + Confirm Password -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-4">
+                                <label>Password <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text signup-icon"><i class="ph ph-lock-key"></i></span>
+                                    </div>
+                                    <input type="password" class="form-control" name="Password" id="signupPassword" placeholder="Create a password" required style="border-left: none;">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-4">
+                                <label>Confirm Password <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text signup-icon"><i class="ph ph-lock-key-open"></i></span>
+                                    </div>
+                                    <input type="password" class="form-control" name="confirmPassword" id="confirmPassword" placeholder="Re-enter password" required style="border-left: none;">
+                                </div>
+                                <small id="pwdMismatch" class="text-danger" style="display:none;">Passwords do not match.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 4: Gender + DOB -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-4">
+                                <label>Gender</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text signup-icon"><i class="ph ph-gender-intersex"></i></span>
+                                    </div>
+                                    <select class="form-control" name="gender" style="border-left: none; background: rgba(0,0,0,0.2); color: var(--text-main);">
+                                        <option value="" style="background:#0f1016;">Select gender</option>
+                                        <option value="Male" style="background:#0f1016;">Male</option>
+                                        <option value="Female" style="background:#0f1016;">Female</option>
+                                        <option value="Other" style="background:#0f1016;">Other</option>
+                                        <option value="Prefer not to say" style="background:#0f1016;">Prefer not to say</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-4">
+                                <label>Date of Birth</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text signup-icon"><i class="ph ph-calendar-blank"></i></span>
+                                    </div>
+                                    <input type="date" class="form-control" name="dob" style="border-left: none; color-scheme: dark;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 5: Address -->
                     <div class="form-group mb-4">
-                        <label>Password</label>
+                        <label>Address</label>
                         <div class="input-group">
                             <div class="input-group-prepend">
-                                <span class="input-group-text" style="background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-right: none; color: var(--text-muted);"><i class="ph ph-lock-key"></i></span>
+                                <span class="input-group-text signup-icon" style="align-items: flex-start; padding-top: 10px;"><i class="ph ph-map-pin"></i></span>
                             </div>
-                            <input type="password" class="form-control" name="Password" placeholder="Create a password" style="border-left: none;">
+                            <textarea class="form-control" name="address" rows="2" placeholder="Street, Area, City" style="border-left: none; resize: none;"></textarea>
                         </div>
                     </div>
-                    <div class="d-flex justify-content-between align-items-center mt-5">
-                        <a href="/login" class="text-muted" style="font-size: 0.9rem; transition: color 0.3s;">Already have an account?</a>
-                        <button type="submit" class="btn btn-premium px-4"><i class="ph ph-check-circle mr-2"></i>Signup</button>
+
+                    <!-- Row 6: City + Pincode + State -->
+                    <div class="row">
+                        <div class="col-md-5">
+                            <div class="form-group mb-4">
+                                <label>City</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text signup-icon"><i class="ph ph-buildings"></i></span>
+                                    </div>
+                                    <input type="text" class="form-control" name="city" placeholder="City" style="border-left: none;">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group mb-4">
+                                <label>Pincode</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text signup-icon"><i class="ph ph-hash"></i></span>
+                                    </div>
+                                    <input type="text" class="form-control" name="pincode" placeholder="Pincode" maxlength="6" pattern="[0-9]{6}" style="border-left: none;">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group mb-4">
+                                <label>State</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text signup-icon"><i class="ph ph-map-trifold"></i></span>
+                                    </div>
+                                    <input type="text" class="form-control" name="state" placeholder="State" style="border-left: none;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <a href="/login" class="text-muted" style="font-size: 0.9rem;">Already have an account? <span style="color: var(--accent);">Login</span></a>
+                        <button type="submit" class="btn btn-premium px-4" id="signupBtn">
+                            <i class="ph ph-check-circle mr-2"></i>Create Account
+                        </button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 </div>
+
+<style>
+.signup-icon {
+    background: rgba(0,0,0,0.2);
+    border: 1px solid var(--glass-border);
+    border-right: none;
+    color: var(--text-muted);
+}
+select.form-control option { background: #0f1016; color: #fff; }
+input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.7); cursor: pointer; }
+</style>
+
+<script>
+(function(){
+    var pwd    = document.getElementById('signupPassword');
+    var cpwd   = document.getElementById('confirmPassword');
+    var msg    = document.getElementById('pwdMismatch');
+    var btn    = document.getElementById('signupBtn');
+
+    function check(){
+        var mismatch = cpwd.value && pwd.value !== cpwd.value;
+        msg.style.display = mismatch ? 'block' : 'none';
+        btn.disabled = mismatch;
+    }
+    pwd.addEventListener('input', check);
+    cpwd.addEventListener('input', check);
+})();
+</script>

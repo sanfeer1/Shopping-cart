@@ -1,5 +1,70 @@
-<section class="container mt-5">
-    <div class="row">
+<!-- ===== BANNER CAROUSEL ===== -->
+<section class="banner-section container-fluid px-0 mb-2" style="margin-top: -100px;">
+  <div class="banner-carousel" id="bannerCarousel">
+
+    <!-- Slides -->
+    <div class="banner-track" id="bannerTrack">
+      <div class="banner-slide">
+        <img src="/banners/banner1.svg" alt="Shop the Best Deals Today" class="banner-img"/>
+      </div>
+      <div class="banner-slide">
+        <img src="/banners/banner2.svg" alt="Flash Sale – Up to 50% Off" class="banner-img"/>
+      </div>
+      <div class="banner-slide">
+        <img src="/banners/banner3.svg" alt="New Arrivals – Fresh Picks" class="banner-img"/>
+      </div>
+    </div>
+
+    <!-- Prev / Next arrows -->
+    <button class="banner-arrow banner-arrow--prev" id="bannerPrev" aria-label="Previous banner">
+      <i class="ph ph-caret-left"></i>
+    </button>
+    <button class="banner-arrow banner-arrow--next" id="bannerNext" aria-label="Next banner">
+      <i class="ph ph-caret-right"></i>
+    </button>
+
+    <!-- Dot indicators -->
+    <div class="banner-dots" id="bannerDots">
+      <button class="banner-dot banner-dot--active" data-index="0" aria-label="Slide 1"></button>
+      <button class="banner-dot" data-index="1" aria-label="Slide 2"></button>
+      <button class="banner-dot" data-index="2" aria-label="Slide 3"></button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CATEGORY FILTER SECTION ===== -->
+<section class="category-section container mt-5">
+    <div class="d-flex align-items-center mb-3">
+        <h4 class="text-white font-weight-bold m-0" style="letter-spacing: -0.02em;">
+            <i class="ph ph-squares-four mr-2" style="color: var(--accent);"></i>Browse by Category
+        </h4>
+        <div class="ml-auto text-muted" style="font-size: 0.85rem;">
+            <i class="ph ph-tag"></i> {{categories.length}} categor{{#if categories.length}}{{/if}}ies
+        </div>
+    </div>
+
+    <div class="category-scroll-wrapper">
+        <div class="category-pills d-flex" style="gap: 0.6rem; flex-wrap: nowrap;">
+            <!-- All pill -->
+            <a href="/" class="cat-pill{{isActive activeCategory 'all'}}" id="cat-all">
+                <i class="ph ph-storefront"></i>
+                <span>All</span>
+            </a>
+
+            {{#each categories}}
+            <a href="/category/{{this}}" class="cat-pill{{isActive ../activeCategory this}}" id="cat-{{this}}">
+                <i class="ph {{catIcon this}}"></i>
+                <span>{{this}}</span>
+            </a>
+            {{/each}}
+        </div>
+    </div>
+</section>
+
+<!-- ===== PRODUCTS GRID ===== -->
+<section class="container mt-4">
+    {{#if products.length}}
+    <div class="row" id="products-grid">
         {{#each products}}
         <div class="col-md-3 mb-4">
             <div class="card glass-panel text-white h-100 border-0" style="overflow: hidden;">
@@ -9,6 +74,9 @@
                         alt="{{this.name}}"
                         style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease;"/>
                     <div class="overlay-glass" style="position: absolute; top:0; left:0; right:0; bottom:0; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); pointer-events: none;"></div>
+                    {{#if this.category}}
+                    <span class="cat-badge">{{this.category}}</span>
+                    {{/if}}
                 </div>
                 <div class="card-body d-flex flex-column" style="position: relative; z-index: 2;">
                     <h5 class="card-title font-weight-bold mb-1">{{this.name}}</h5>
@@ -22,10 +90,333 @@
         </div>
         {{/each}}
     </div>
+    <!-- No-results message shown by navbar search JS -->
+    <div id="searchNoResults" class="search-no-results">
+      <i class="ph ph-magnifying-glass"></i>
+      No products match your search.
+    </div>
+    {{else}}
+    <div class="empty-state text-center py-5">
+        <div class="empty-icon mb-4">
+            <i class="ph ph-magnifying-glass" style="font-size: 4rem; color: var(--text-muted); opacity: 0.5;"></i>
+        </div>
+        <h4 class="text-white mb-2">No products found</h4>
+        <p class="text-muted mb-4">There are no products in this category yet.</p>
+        <a href="/" class="btn btn-premium px-4">
+            <i class="ph ph-arrow-left mr-2"></i>View All Products
+        </a>
+    </div>
+    {{/if}}
 </section>
 
 <style>
-.card-img-wrapper:hover .card-img-top {
-    transform: scale(1.1);
+/* ---- Category scroll strip ---- */
+.category-scroll-wrapper {
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scrollbar-width: none;        /* Firefox */
+    -ms-overflow-style: none;     /* IE/Edge */
+}
+.category-scroll-wrapper::-webkit-scrollbar { display: none; }
+
+/* ---- Category pills ---- */
+.cat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 1.1rem;
+    border-radius: 50px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: all 0.25s cubic-bezier(0.25,0.8,0.25,1);
+    text-decoration: none;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+}
+.cat-pill i { font-size: 1rem; }
+.cat-pill:hover {
+    background: rgba(255,255,255,0.13);
+    border-color: rgba(255,255,255,0.25);
+    color: var(--text-main);
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+.cat-pill--active {
+    background: linear-gradient(135deg, var(--primary-glow), var(--secondary-glow));
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 18px rgba(138,43,226,0.45);
+    transform: translateY(-2px);
+}
+.cat-pill--active:hover { color: #fff; }
+
+/* ---- Card image hover ---- */
+.card-img-wrapper:hover .card-img-top { transform: scale(1.07); }
+
+/* ---- Category badge on card ---- */
+.cat-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: var(--accent);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    z-index: 3;
+}
+
+/* ---- Empty state ---- */
+.empty-state { animation: fadeInUp 0.5s ease both; }
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- Grid stagger animation ---- */
+#products-grid .col-md-3 {
+    animation: fadeInUp 0.4s ease both;
+}
+#products-grid .col-md-3:nth-child(1)  { animation-delay: 0.05s; }
+#products-grid .col-md-3:nth-child(2)  { animation-delay: 0.10s; }
+#products-grid .col-md-3:nth-child(3)  { animation-delay: 0.15s; }
+#products-grid .col-md-3:nth-child(4)  { animation-delay: 0.20s; }
+#products-grid .col-md-3:nth-child(5)  { animation-delay: 0.25s; }
+#products-grid .col-md-3:nth-child(6)  { animation-delay: 0.30s; }
+#products-grid .col-md-3:nth-child(7)  { animation-delay: 0.35s; }
+#products-grid .col-md-3:nth-child(8)  { animation-delay: 0.40s; }
+</style>
+
+<!-- ===== BANNER CAROUSEL STYLES & SCRIPT ===== -->
+<style>
+/* ---- Wrapper ---- */
+.banner-section {
+  padding: 0 0 1rem;
+}
+
+.banner-carousel {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  /* subtle glow border at bottom */
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+
+/* ---- Track & slides ---- */
+.banner-track {
+  display: flex;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+}
+
+.banner-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  background: #0f1016;
+  /* push slide down so fixed navbar doesn't overlap */
+  padding-top: 72px;
+}
+
+.banner-img {
+  width: 100%;
+  height: auto;       /* preserve full SVG aspect ratio — no cropping */
+  display: block;
+  filter: brightness(0.97);
+  transition: filter 0.4s ease;
+}
+
+.banner-slide:hover .banner-img {
+  filter: brightness(1.05);
+}
+
+/* ---- Arrows ---- */
+.banner-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(15, 16, 22, 0.65);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: #fff;
+  font-size: 1.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.25s ease;
+  line-height: 1;
+}
+.banner-arrow:hover {
+  background: rgba(138,43,226,0.6);
+  border-color: var(--primary-glow);
+  box-shadow: 0 0 16px rgba(138,43,226,0.5);
+  transform: translateY(-50%) scale(1.1);
+}
+.banner-arrow--prev { left: 18px; }
+.banner-arrow--next { right: 18px; }
+
+/* ---- Dots ---- */
+.banner-dots {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 10;
+}
+
+.banner-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.35);
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.3s ease;
+}
+.banner-dot--active {
+  background: var(--accent);
+  width: 26px;
+  border-radius: 4px;
+  box-shadow: 0 0 8px rgba(0,240,255,0.7);
+}
+.banner-dot:hover:not(.banner-dot--active) {
+  background: rgba(255,255,255,0.6);
+}
+
+/* ---- Progress bar (auto-slide indicator) ---- */
+.banner-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary-glow), var(--accent));
+  width: 0%;
+  z-index: 10;
+  transition: width linear;
+  box-shadow: 0 0 8px var(--accent);
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 768px) {
+  .banner-slide { padding-top: 60px; }
+  .banner-arrow { width: 34px; height: 34px; font-size: 1rem; }
+  .banner-arrow--prev { left: 8px; }
+  .banner-arrow--next { right: 8px; }
 }
 </style>
+
+<script>
+(function () {
+  var SLIDE_COUNT = 3;
+  var AUTO_INTERVAL = 4500; // ms between slides
+  var current = 0;
+  var timer = null;
+  var progressTimer = null;
+
+  var track     = document.getElementById('bannerTrack');
+  var dots      = document.querySelectorAll('.banner-dot');
+  var prevBtn   = document.getElementById('bannerPrev');
+  var nextBtn   = document.getElementById('bannerNext');
+  var carousel  = document.getElementById('bannerCarousel');
+
+  // Create progress bar element
+  var progressBar = document.createElement('div');
+  progressBar.className = 'banner-progress';
+  carousel.appendChild(progressBar);
+
+  function goTo(index) {
+    current = (index + SLIDE_COUNT) % SLIDE_COUNT;
+    track.style.transform = 'translateX(-' + (current * 100) + '%)';
+
+    // update dots
+    dots.forEach(function (d, i) {
+      d.classList.toggle('banner-dot--active', i === current);
+    });
+
+    // restart progress bar
+    resetProgress();
+  }
+
+  function resetProgress() {
+    progressBar.style.transition = 'none';
+    progressBar.style.width = '0%';
+    // force reflow so the reset takes effect before starting animation
+    void progressBar.offsetWidth;
+    progressBar.style.transition = 'width ' + AUTO_INTERVAL + 'ms linear';
+    progressBar.style.width = '100%';
+  }
+
+  function startAuto() {
+    stopAuto();
+    timer = setInterval(function () {
+      goTo(current + 1);
+    }, AUTO_INTERVAL);
+  }
+
+  function stopAuto() {
+    if (timer) { clearInterval(timer); timer = null; }
+  }
+
+  // Arrow clicks
+  prevBtn.addEventListener('click', function () {
+    goTo(current - 1);
+    startAuto(); // restart timer on manual interaction
+  });
+
+  nextBtn.addEventListener('click', function () {
+    goTo(current + 1);
+    startAuto();
+  });
+
+  // Dot clicks
+  dots.forEach(function (dot) {
+    dot.addEventListener('click', function () {
+      goTo(parseInt(this.getAttribute('data-index'), 10));
+      startAuto();
+    });
+  });
+
+  // Pause on hover
+  carousel.addEventListener('mouseenter', function () {
+    stopAuto();
+    progressBar.style.transition = 'none';
+  });
+  carousel.addEventListener('mouseleave', function () {
+    startAuto();
+  });
+
+  // Touch / swipe support
+  var touchStartX = 0;
+  carousel.addEventListener('touchstart', function (e) {
+    touchStartX = e.changedTouches[0].clientX;
+    stopAuto();
+  }, { passive: true });
+  carousel.addEventListener('touchend', function (e) {
+    var diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 40) {
+      goTo(diff > 0 ? current + 1 : current - 1);
+    }
+    startAuto();
+  }, { passive: true });
+
+  // Kick off
+  goTo(0);
+  startAuto();
+})();
+</script>

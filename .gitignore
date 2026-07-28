@@ -1,0 +1,11 @@
+node_modules/
+.env
+npm-debug.log*
+.prettierrc
+package-lock.json
+
+# Ignore all uploaded product images
+public/product-images/*
+
+# Keep the folder in Git
+!public/product-images/.gitkeep

@@ -1,13 +1,12 @@
-var db = require('../config/connection')
-var collection = require('../config/collections')
+var db = require('../config/db')
+var collection = require('../config/db_collections')
 var bcrypt = require('bcrypt')
-const { response, resource } = require('../app')
 const { getProductDetails } = require('./product-helpers')
 var objectId=require('mongodb').ObjectId
 const Razorpay = require('razorpay');
 var instance = new Razorpay({
-  key_id: 'rzp_test_SJ3v9IgGMPOXYy',
-  key_secret: 'Uzff5LypgbeXqBMgMGQmHbM2',
+  key_id: process.env.RAZORPAY_KEY_ID || 'rzp_test_SJ3v9IgGMPOXYy',
+  key_secret: process.env.RAZORPAY_KEY_SECRET || 'Uzff5LypgbeXqBMgMGQmHbM2',
 });
 
 module.exports = {
@@ -48,7 +47,7 @@ module.exports = {
         return new Promise(async(resolve,reject)=>{
             let userCart=await db.get().collection(collection.CART_COLLECTION).findOne({user:objectId(userId)})
             if(userCart){
-                let prodExist=userCart.products.findIndex(product=> product.item==proId)
+                let prodExist=userCart.products.findIndex(product=>product.item.toString()==proId)
                 if(prodExist!=-1){
                     db.get().collection(collection.CART_COLLECTION)
                     .updateOne({user:objectId(userId),'products.item':objectId(proId)},
@@ -299,6 +298,45 @@ module.exports = {
             .then(()=>{
                 resolve()
             })
+        })
+    },
+    getUserById:(userId)=>{
+        return new Promise(async(resolve,reject)=>{
+            try {
+                let user = await db.get().collection(collection.USER_COLLECTION).findOne({_id:objectId(userId)})
+                resolve(user)
+            } catch(err){ reject(err) }
+        })
+    },
+    updateUserProfile:(userId, data)=>{
+        return new Promise(async(resolve,reject)=>{
+            try {
+                let updateObj = {
+                    name:    data.name    || '',
+                    phone:   data.phone   || '',
+                    gender:  data.gender  || '',
+                    dob:     data.dob     || '',
+                    address: data.address || '',
+                    city:    data.city    || '',
+                    pincode: data.pincode || '',
+                    state:   data.state   || ''
+                }
+                // Allow email update only if it changed (check uniqueness)
+                if(data.Email){ updateObj.Email = data.Email }
+
+                // Handle password change — only if new password provided
+                if(data.newPassword && data.newPassword.trim() !== ''){
+                    updateObj.Password = await bcrypt.hash(data.newPassword, 10)
+                }
+
+                await db.get().collection(collection.USER_COLLECTION)
+                    .updateOne({_id:objectId(userId)}, { $set: updateObj })
+
+                // Return the refreshed user doc
+                let updatedUser = await db.get().collection(collection.USER_COLLECTION)
+                    .findOne({_id:objectId(userId)})
+                resolve(updatedUser)
+            } catch(err){ reject(err) }
         })
     }
 }

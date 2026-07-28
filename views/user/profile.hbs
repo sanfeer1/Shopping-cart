@@ -1,0 +1,342 @@
+<div class="container mt-5 pb-5">
+
+  <!-- Flash messages -->
+  {{#if profileSuccess}}
+  <div class="alert-glass alert-success-glass d-flex align-items-center mb-4" id="flashMsg">
+    <i class="ph ph-check-circle mr-3" style="font-size:1.4rem;color:var(--success);"></i>
+    <span>{{profileSuccess}}</span>
+    <button onclick="document.getElementById('flashMsg').remove()" class="ml-auto btn-close-glass" aria-label="Close">
+      <i class="ph ph-x"></i>
+    </button>
+  </div>
+  {{/if}}
+  {{#if profileErr}}
+  <div class="alert-glass alert-danger-glass d-flex align-items-center mb-4" id="flashMsg">
+    <i class="ph ph-warning-circle mr-3" style="font-size:1.4rem;color:var(--danger);"></i>
+    <span>{{profileErr}}</span>
+    <button onclick="document.getElementById('flashMsg').remove()" class="ml-auto btn-close-glass" aria-label="Close">
+      <i class="ph ph-x"></i>
+    </button>
+  </div>
+  {{/if}}
+
+  <div class="row">
+
+    <!-- ===== LEFT: Avatar card ===== -->
+    <div class="col-lg-3 mb-4">
+      <div class="glass-panel p-4 text-center">
+
+        <!-- Avatar circle with initials -->
+        <div class="profile-avatar mx-auto mb-3">
+          <span id="avatarInitials">{{#if user.name}}{{user.name.[0]}}{{else}}?{{/if}}</span>
+        </div>
+
+        <h5 class="text-white font-weight-bold mb-1">{{user.name}}</h5>
+        <p class="text-muted mb-3" style="font-size:0.85rem;">{{user.Email}}</p>
+
+        <!-- Stats pills -->
+        <div class="d-flex justify-content-center" style="gap:0.75rem; flex-wrap:wrap;">
+          <div class="stat-pill">
+            <i class="ph ph-package"></i>
+            <span>{{orderCount}} Orders</span>
+          </div>
+          {{#if user.phone}}
+          <div class="stat-pill">
+            <i class="ph ph-phone"></i>
+            <span>{{user.phone}}</span>
+          </div>
+          {{/if}}
+        </div>
+
+        {{#if user.gender}}
+        <p class="text-muted mt-3 mb-0" style="font-size:0.8rem;">
+          <i class="ph ph-gender-intersex mr-1"></i>{{user.gender}}
+        </p>
+        {{/if}}
+        {{#if user.dob}}
+        <p class="text-muted mb-0" style="font-size:0.8rem;">
+          <i class="ph ph-calendar-blank mr-1"></i>{{user.dob}}
+        </p>
+        {{/if}}
+
+        <a href="/orders" class="btn btn-glass btn-sm w-100 mt-4">
+          <i class="ph ph-package mr-2"></i>View My Orders
+        </a>
+      </div>
+    </div>
+
+    <!-- ===== RIGHT: Edit form ===== -->
+    <div class="col-lg-9">
+      <form action="/profile" method="post" id="profileForm">
+
+        <!-- Section: Personal Info -->
+        <div class="glass-panel p-4 mb-4">
+          <div class="profile-section-title">
+            <i class="ph ph-user-circle"></i> Personal Information
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="profile-label">Full Name</label>
+                <div class="input-group">
+                  <div class="input-group-prepend"><span class="profile-icon"><i class="ph ph-user"></i></span></div>
+                  <input type="text" class="form-control profile-input" name="name" value="{{user.name}}" placeholder="Your full name" required style="border-left:none;">
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="profile-label">Phone Number</label>
+                <div class="input-group">
+                  <div class="input-group-prepend"><span class="profile-icon"><i class="ph ph-phone"></i></span></div>
+                  <input type="tel" class="form-control profile-input" name="phone" value="{{user.phone}}" placeholder="10-digit mobile" maxlength="10" style="border-left:none;">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="profile-label">Email Address</label>
+                <div class="input-group">
+                  <div class="input-group-prepend"><span class="profile-icon"><i class="ph ph-envelope"></i></span></div>
+                  <input type="email" class="form-control profile-input" name="Email" value="{{user.Email}}" placeholder="you@example.com" required style="border-left:none;">
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="form-group mb-3">
+                <label class="profile-label">Gender</label>
+                <div class="input-group">
+                  <div class="input-group-prepend"><span class="profile-icon"><i class="ph ph-gender-intersex"></i></span></div>
+                  <select class="form-control profile-input" name="gender" style="border-left:none;">
+                    <option value="" style="background:#0f1016;">Select</option>
+                    <option value="Male"              {{#if (eq user.gender 'Male')}}selected{{/if}}              style="background:#0f1016;">Male</option>
+                    <option value="Female"            {{#if (eq user.gender 'Female')}}selected{{/if}}            style="background:#0f1016;">Female</option>
+                    <option value="Other"             {{#if (eq user.gender 'Other')}}selected{{/if}}             style="background:#0f1016;">Other</option>
+                    <option value="Prefer not to say" {{#if (eq user.gender 'Prefer not to say')}}selected{{/if}} style="background:#0f1016;">Prefer not to say</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="form-group mb-3">
+                <label class="profile-label">Date of Birth</label>
+                <div class="input-group">
+                  <div class="input-group-prepend"><span class="profile-icon"><i class="ph ph-calendar-blank"></i></span></div>
+                  <input type="date" class="form-control profile-input" name="dob" value="{{user.dob}}" style="border-left:none; color-scheme:dark;">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section: Address -->
+        <div class="glass-panel p-4 mb-4">
+          <div class="profile-section-title">
+            <i class="ph ph-map-pin"></i> Address
+          </div>
+
+          <div class="form-group mb-3">
+            <label class="profile-label">Street / Area</label>
+            <div class="input-group">
+              <div class="input-group-prepend"><span class="profile-icon" style="align-items:flex-start;padding-top:10px;"><i class="ph ph-map-pin"></i></span></div>
+              <textarea class="form-control profile-input" name="address" rows="2" placeholder="Street, Area" style="border-left:none;resize:none;">{{user.address}}</textarea>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-5">
+              <div class="form-group mb-3">
+                <label class="profile-label">City</label>
+                <div class="input-group">
+                  <div class="input-group-prepend"><span class="profile-icon"><i class="ph ph-buildings"></i></span></div>
+                  <input type="text" class="form-control profile-input" name="city" value="{{user.city}}" placeholder="City" style="border-left:none;">
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="form-group mb-3">
+                <label class="profile-label">Pincode</label>
+                <div class="input-group">
+                  <div class="input-group-prepend"><span class="profile-icon"><i class="ph ph-hash"></i></span></div>
+                  <input type="text" class="form-control profile-input" name="pincode" value="{{user.pincode}}" placeholder="Pincode" maxlength="6" style="border-left:none;">
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="profile-label">State</label>
+                <div class="input-group">
+                  <div class="input-group-prepend"><span class="profile-icon"><i class="ph ph-map-trifold"></i></span></div>
+                  <input type="text" class="form-control profile-input" name="state" value="{{user.state}}" placeholder="State" style="border-left:none;">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section: Change Password -->
+        <div class="glass-panel p-4 mb-4">
+          <div class="profile-section-title">
+            <i class="ph ph-lock-key"></i> Change Password
+            <span class="text-muted ml-2" style="font-size:0.78rem;font-weight:400;">Leave blank to keep current password</span>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="profile-label">New Password</label>
+                <div class="input-group">
+                  <div class="input-group-prepend"><span class="profile-icon"><i class="ph ph-lock-key"></i></span></div>
+                  <input type="password" class="form-control profile-input" name="newPassword" id="newPassword" placeholder="New password" style="border-left:none;">
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="profile-label">Confirm New Password</label>
+                <div class="input-group">
+                  <div class="input-group-prepend"><span class="profile-icon"><i class="ph ph-lock-key-open"></i></span></div>
+                  <input type="password" class="form-control profile-input" name="confirmNewPassword" id="confirmNewPassword" placeholder="Re-enter new password" style="border-left:none;">
+                </div>
+                <small id="pwdMismatch" class="text-danger" style="display:none;">Passwords do not match.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Save button -->
+        <div class="d-flex justify-content-end">
+          <a href="/" class="btn btn-glass mr-3"><i class="ph ph-arrow-left mr-2"></i>Back to Shop</a>
+          <button type="submit" class="btn btn-premium px-5" id="saveBtn">
+            <i class="ph ph-floppy-disk mr-2"></i>Save Changes
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+/* ---- Avatar ---- */
+.profile-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary-glow), var(--secondary-glow));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: 800;
+  color: #fff;
+  box-shadow: 0 0 24px rgba(138,43,226,0.5);
+  text-transform: uppercase;
+}
+
+/* ---- Stat pills ---- */
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 50px;
+  padding: 4px 12px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.stat-pill i { font-size: 0.9rem; color: var(--accent); }
+
+/* ---- Section titles ---- */
+.profile-section-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ---- Input styles ---- */
+.profile-label {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+  letter-spacing: 0.02em;
+}
+.profile-icon {
+  background: rgba(0,0,0,0.2);
+  border: 1px solid var(--glass-border);
+  border-right: none;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  font-size: 1rem;
+}
+.profile-input {
+  background: rgba(0,0,0,0.2) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: var(--text-main) !important;
+}
+.profile-input:focus {
+  border-color: var(--primary-glow) !important;
+  box-shadow: 0 0 0 0.15rem rgba(138,43,226,0.25) !important;
+}
+select.profile-input option { background: #0f1016; }
+input[type="date"].profile-input::-webkit-calendar-picker-indicator { filter: invert(0.7); cursor: pointer; }
+
+/* ---- Flash alerts ---- */
+.alert-glass {
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  border: 1px solid;
+  font-size: 0.9rem;
+}
+.alert-success-glass {
+  background: rgba(0,255,136,0.08);
+  border-color: rgba(0,255,136,0.25);
+  color: var(--success);
+}
+.alert-danger-glass {
+  background: rgba(255,0,85,0.08);
+  border-color: rgba(255,0,85,0.25);
+  color: var(--danger);
+}
+.btn-close-glass {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.7;
+  padding: 0;
+  line-height: 1;
+}
+.btn-close-glass:hover { opacity: 1; }
+</style>
+
+<script>
+(function(){
+  var np  = document.getElementById('newPassword');
+  var cnp = document.getElementById('confirmNewPassword');
+  var msg = document.getElementById('pwdMismatch');
+  var btn = document.getElementById('saveBtn');
+
+  function check(){
+    var mismatch = cnp.value && np.value !== cnp.value;
+    msg.style.display = mismatch ? 'block' : 'none';
+    btn.disabled = mismatch;
+  }
+  np.addEventListener('input', check);
+  cnp.addEventListener('input', check);
+})();
+</script>

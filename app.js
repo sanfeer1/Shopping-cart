@@ -1,4 +1,5 @@
-  var createError = require('http-errors');
+require('dotenv').config();
+var createError = require('http-errors');
 var express = require('express');
 var path = require('path');
 var cookieParser = require('cookie-parser');
@@ -8,7 +9,7 @@ var userRouter = require('./routes/user');
 var adminRouter = require('./routes/admin');
 var hbs = require('express-handlebars')
 var fileUpload = require('express-fileupload');
-var db=require('./config/connection')
+var db=require('./config/db')
 var session=require('express-session')
 var nocache=require('nocache')
 
@@ -32,6 +33,58 @@ app.engine('hbs', hbs.engine({
     },
     eq: function(v1, v2) {
       return v1 === v2;
+    },
+    isActive: function(activeCategory, category) {
+      // Returns ' cat-pill--active' (with leading space) if they match, else ''
+      if (!activeCategory || !category) return '';
+      return activeCategory.toLowerCase() === category.toLowerCase() ? ' cat-pill--active' : '';
+    },
+    catIcon: function(category) {
+      if (!category) return 'ph-tag';
+      const map = {
+        'mobile': 'ph-device-mobile',
+        'mobiles': 'ph-device-mobile',
+        'smartphone': 'ph-device-mobile',
+        'smartphones': 'ph-device-mobile',
+        'phone': 'ph-phone',
+        'laptop': 'ph-laptop',
+        'laptops': 'ph-laptop',
+        'computer': 'ph-desktop',
+        'computers': 'ph-desktop',
+        'electronics': 'ph-cpu',
+        'electronic': 'ph-cpu',
+        'fashion': 'ph-t-shirt',
+        'clothing': 'ph-t-shirt',
+        'clothes': 'ph-t-shirt',
+        'shoes': 'ph-sneaker',
+        'footwear': 'ph-sneaker',
+        'accessories': 'ph-watch',
+        'watch': 'ph-watch',
+        'watches': 'ph-watch',
+        'headphones': 'ph-headphones',
+        'audio': 'ph-headphones',
+        'camera': 'ph-camera',
+        'cameras': 'ph-camera',
+        'tablet': 'ph-device-tablet',
+        'tablets': 'ph-device-tablet',
+        'tv': 'ph-television',
+        'television': 'ph-television',
+        'gaming': 'ph-game-controller',
+        'games': 'ph-game-controller',
+        'sports': 'ph-soccer-ball',
+        'books': 'ph-books',
+        'book': 'ph-book-open',
+        'food': 'ph-fork-knife',
+        'grocery': 'ph-shopping-cart',
+        'furniture': 'ph-armchair',
+        'home': 'ph-house',
+        'beauty': 'ph-paint-brush',
+        'health': 'ph-heartbeat',
+        'toys': 'ph-game-controller',
+        'bag': 'ph-bag',
+        'bags': 'ph-bag',
+      };
+      return map[category.toLowerCase()] || 'ph-tag';
     }
   }
 }))
@@ -44,10 +97,9 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(nocache())
 
 app.use(fileUpload());
-app.use(session({secret:"Key",cookie:{maxAge:600000}}))
+app.use(session({secret:process.env.SESSION_SECRET || 'Key',cookie:{maxAge:600000}}))
 db.connect((err)=>{
   if(err) console.log("Connection Error "+err)
-  else console.log("Database connected to port 27017")
 })
 app.use('/', userRouter);
 app.use('/admin', adminRouter);

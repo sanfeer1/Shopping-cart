@@ -29,10 +29,10 @@
                                 <td>
                                     <div class="d-flex align-items-center" style="gap: 10px;">
                                         <button class="btn btn-sm btn-glass text-white"
-                                            onClick="changeQuantity('{{this._id}}','{{this.product._id}}','{{../user}}',-1)"><i class="ph ph-minus"></i></button>
+                                            onClick="changeQuantity('{{this._id}}','{{this.product._id}}','{{../user._id}}',-1)"><i class="ph ph-minus"></i></button>
                                         <span id="{{this.product._id}}" class="font-weight-bold" style="font-size: 1.1rem; min-width: 20px; text-align: center;">{{this.quantity}}</span>
                                         <button class="btn btn-sm btn-glass text-white"
-                                            onClick="changeQuantity('{{this._id}}','{{this.product._id}}','{{../user}}',1)"><i class="ph ph-plus"></i></button>
+                                            onClick="changeQuantity('{{this._id}}','{{this.product._id}}','{{../user._id}}',1)"><i class="ph ph-plus"></i></button>
                                     </div>
                                 </td>
                                 <td>

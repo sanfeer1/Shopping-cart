@@ -1,7 +1,8 @@
 var express = require('express');
 var router = express.Router();
 var productHelpers = require('../helpers/product-helpers');
-const { response } = require('../app');
+const fs = require('fs');
+const path = require('path');
 
 /* GET users listing. */
 router.get('/', function (req, res, next) {
@@ -19,18 +20,30 @@ router.post('/add-product', (req, res) => {
     let image=req.files.image;
     image.mv('./public/product-images/'+id+'.jpg',(err,done)=>{
       if(!err){
-        res.render("admin/add-product")
+        res.redirect("/admin")
       }
     })
   })
 })
 
-router.get('/delete-product/:id',(req,res)=>{
-  let proId=req.params.id
-  productHelpers.deleteProduct(proId).then((response)=>{
-    res.redirect('/admin/')
-  })
-})
+router.get('/delete-product/:id', (req, res) => {
+    const proId = req.params.id;
+
+    console.log("Product ID:", proId);
+
+    const imagePath = path.join(__dirname, '../public/product-images', proId + '.jpg');
+
+    console.log("Image Path:", imagePath);
+    console.log("Exists:", fs.existsSync(imagePath));
+
+    productHelpers.deleteProduct(proId).then(() => {
+        fs.unlink(imagePath, (err) => {
+            console.log("unlink error:", err);
+
+            res.redirect('/admin');
+        });
+    });
+});
 
 router.get('/edit-product/:id',async(req,res)=>{
   let product=await productHelpers.getProductDetails(req.params.id)
