@@ -5,29 +5,33 @@ var state = {
 };
 
 module.exports.connect = function (done) {
-    if (state.db) return done();
+    if (state.db) return done(null);
 
     const url = process.env.MONGO_URI || 'mongodb://localhost:27017';
     const dbName = process.env.DB_NAME || 'shopping';
 
-    const client = new MongoClient(url, { useNewUrlParser: true, useUnifiedTopology: true });
+    try {
+        const client = new MongoClient(url);
 
-    client.connect(function (err) {
-        if (err) {
-            console.error("MongoDB Connection Error:", err);
-            return done(err);
-        }
-        console.log("Connected successfully to Database:", dbName);
-
-        const dbs = client.db(dbName);
-        state.db = dbs;
-        done();
-    });
+        client.connect()
+            .then((connectedClient) => {
+                console.log("Connected successfully to Database:", dbName);
+                state.db = (connectedClient && connectedClient.db) ? connectedClient.db(dbName) : client.db(dbName);
+                if (done) done(null);
+            })
+            .catch((err) => {
+                console.error("MongoDB Connection Error:", err.message || err);
+                if (done) done(err);
+            });
+    } catch (err) {
+        console.error("MongoDB Initialization Error:", err.message || err);
+        if (done) done(err);
+    }
 };
 
 module.exports.get = function () {
     if (!state.db) {
-        throw new Error("Database not connected. Please check MONGO_URI environment variable on Render / server and ensure MongoDB Atlas IP access allows connections (0.0.0.0/0).");
+        throw new Error("Database not connected yet. Please check MONGO_URI string in .env / Render.");
     }
     return state.db;
 };
