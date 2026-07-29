@@ -26,5 +26,8 @@ module.exports.connect = function (done) {
 };
 
 module.exports.get = function () {
+    if (!state.db) {
+        throw new Error("Database not connected. Please check MONGO_URI environment variable on Render / server and ensure MongoDB Atlas IP access allows connections (0.0.0.0/0).");
+    }
     return state.db;
 };

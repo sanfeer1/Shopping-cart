@@ -99,7 +99,11 @@ app.use(nocache())
 app.use(fileUpload());
 app.use(session({secret:process.env.SESSION_SECRET || 'Key',cookie:{maxAge:600000}}))
 db.connect((err)=>{
-  if(err) console.log("Connection Error "+err)
+  if(err) {
+    console.error("CRITICAL: MongoDB Connection Error:", err);
+  } else {
+    console.log("MongoDB connected successfully!");
+  }
 })
 app.use('/', userRouter);
 app.use('/admin', adminRouter);
