@@ -12,7 +12,7 @@ module.exports.connect = function (done) {
 
     const client = new MongoClient(url, { useNewUrlParser: true, useUnifiedTopology: true });
 
-    client.connect(function(err) {
+    client.connect(function (err) {
         if (err) {
             console.error("MongoDB Connection Error:", err);
             return done(err);

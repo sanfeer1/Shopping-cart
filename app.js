@@ -9,37 +9,37 @@ var userRouter = require('./routes/user');
 var adminRouter = require('./routes/admin');
 var hbs = require('express-handlebars')
 var fileUpload = require('express-fileupload');
-var db=require('./config/db')
-var session=require('express-session')
-var nocache=require('nocache')
+var db = require('./config/db')
+var session = require('express-session')
+var nocache = require('nocache')
 
 var app = express();
 
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'hbs');
-app.engine('hbs', hbs.engine({ 
-  extname: 'hbs', 
-  defaultLayout: 'layout', 
-  layoutsDir: __dirname + '/views/layout', 
+app.engine('hbs', hbs.engine({
+  extname: 'hbs',
+  defaultLayout: 'layout',
+  layoutsDir: __dirname + '/views/layout',
   partialsDir: __dirname + '/views/partials',
   helpers: {
-    formatDate: function(date) {
-      if(!date) return '';
+    formatDate: function (date) {
+      if (!date) return '';
       return new Date(date).toLocaleString('en-US', {
         year: 'numeric', month: 'short', day: 'numeric',
         hour: '2-digit', minute: '2-digit'
       });
     },
-    eq: function(v1, v2) {
+    eq: function (v1, v2) {
       return v1 === v2;
     },
-    isActive: function(activeCategory, category) {
+    isActive: function (activeCategory, category) {
       // Returns ' cat-pill--active' (with leading space) if they match, else ''
       if (!activeCategory || !category) return '';
       return activeCategory.toLowerCase() === category.toLowerCase() ? ' cat-pill--active' : '';
     },
-    catIcon: function(category) {
+    catIcon: function (category) {
       if (!category) return 'ph-tag';
       const map = {
         'mobile': 'ph-device-mobile',
@@ -97,9 +97,9 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(nocache())
 
 app.use(fileUpload());
-app.use(session({secret:process.env.SESSION_SECRET || 'Key',cookie:{maxAge:600000}}))
-db.connect((err)=>{
-  if(err) {
+app.use(session({ secret: process.env.SESSION_SECRET || 'Key', cookie: { maxAge: 600000 } }))
+db.connect((err) => {
+  if (err) {
     console.error("CRITICAL: MongoDB Connection Error:", err);
   } else {
     console.log("MongoDB connected successfully!");
@@ -109,12 +109,12 @@ app.use('/', userRouter);
 app.use('/admin', adminRouter);
 
 // catch 404 and forward to error handler
-app.use(function(req, res, next) {
+app.use(function (req, res, next) {
   next(createError(404));
 });
 
 // error handler
-app.use(function(err, req, res, next) {
+app.use(function (err, req, res, next) {
   // set locals, only providing error in development
   res.locals.message = err.message;
   res.locals.error = req.app.get('env') === 'development' ? err : {};
