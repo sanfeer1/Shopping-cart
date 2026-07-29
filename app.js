@@ -103,15 +103,42 @@ app.use(session({
   saveUninitialized: false,
   cookie: { maxAge: 600000 }
 }))
+
+// DB readiness gate — holds requests until MongoDB connects, or rejects with 503
+var dbReady = false;
+var dbError = null;
+
 db.connect((err) => {
   if (err) {
     console.error("CRITICAL: MongoDB Connection Error:", err);
+    dbError = err;
     process.exit(1);
   }
   console.log("MongoDB connected successfully!");
-  app.use('/', userRouter);
-  app.use('/admin', adminRouter);
+  dbReady = true;
 });
+
+app.use(function (req, res, next) {
+  if (dbReady) return next();
+  if (dbError) return res.status(503).send('Database connection failed. Please try again later.');
+
+  // DB is still connecting — poll briefly before giving up
+  var waited = 0;
+  var interval = setInterval(function () {
+    waited += 100;
+    if (dbReady) {
+      clearInterval(interval);
+      return next();
+    }
+    if (dbError || waited >= 10000) {
+      clearInterval(interval);
+      return res.status(503).send('Database connection failed. Please try again later.');
+    }
+  }, 100);
+});
+
+app.use('/', userRouter);
+app.use('/admin', adminRouter);
 
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
