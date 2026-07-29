@@ -97,16 +97,21 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(nocache())
 
 app.use(fileUpload());
-app.use(session({ secret: process.env.SESSION_SECRET || 'Key', cookie: { maxAge: 600000 } }))
+app.use(session({
+  secret: process.env.SESSION_SECRET || 'Key',
+  resave: false,
+  saveUninitialized: false,
+  cookie: { maxAge: 600000 }
+}))
 db.connect((err) => {
   if (err) {
     console.error("CRITICAL: MongoDB Connection Error:", err);
-  } else {
-    console.log("MongoDB connected successfully!");
+    process.exit(1);
   }
-})
-app.use('/', userRouter);
-app.use('/admin', adminRouter);
+  console.log("MongoDB connected successfully!");
+  app.use('/', userRouter);
+  app.use('/admin', adminRouter);
+});
 
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
